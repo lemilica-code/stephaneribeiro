@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio - Stéphane Ribeiro</title>
+    
+    <!-- Tailwind CSS (CDN za direktno korišćenje u HTML-u) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons (CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Globalni Stilovi -->
+    <style>
+        html { 
+            scroll-behavior: smooth; 
+        }
+        body {
+            background-color: #FAF9F6;
+            color: #1e293b; /* slate-800 */
+        }
+        ::selection {
+            background-color: #c5a059;
+            color: white;
+        }
+        
+        /* Navigacija i efekat stakla */
+        .glass-nav {
+            background: rgba(250, 249, 246, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Zlatni tekstualni gradijent */
+        .gold-text-gradient {
+            background: linear-gradient(to right, #d4af37, #c5a059, #aa823c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Kartice usluga */
+        .service-card {
+            position: relative;
+            background: #FFFFFF;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05);
+            transition: all 0.5s ease;
+        }
+        .service-card:hover {
+            box-shadow: 0 20px 40px -10px rgba(197, 160, 89, 0.15);
+            transform: translateY(-5px);
+        }
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: #c5a059;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s ease;
+        }
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        /* Lebdeće labele za input polja */
+        .floating-input:focus ~ .floating-label,
+        .floating-input:not(:placeholder-shown) ~ .floating-label {
+            transform: translateY(-1.5rem) scale(0.85);
+            color: #c5a059;
+        }
+
+        /* Slajder strelice efekat */
+        .slider-arrow { opacity: 0; transition: opacity 0.3s ease; }
+        .slider-container:hover .slider-arrow { opacity: 1; }
+
+        /* Klase za animacije (Scroll Reveal) */
+        .reveal {
+            opacity: 0;
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translate(0, 0) !important;
+        }
+        .reveal-up { transform: translateY(40px); }
+        .reveal-down { transform: translateY(-40px); }
+        .reveal-left { transform: translateX(-40px); }
+        .reveal-right { transform: translateX(40px); }
+    </style>
+</head>
+<body class="font-sans overflow-x-hidden">
+
+    <!-- --- Navigacija --- -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-500 bg-transparent py-8">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-50">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                <div class="group cursor-pointer flex flex-col items-start" onclick="scrollToSection('home')">
+                    <span class="text-2xl font-serif tracking-widest uppercase text-slate-900 transition-colors">
+                        Ribeiro
+                    </span>
+                    <div class="flex items-center mt-1">
+                        <span class="w-4 h-[1px] bg-[#c5a059] mr-2 transition-all group-hover:w-8"></span>
+                        <span class="text-[9px] text-[#c5a059] tracking-[0.4em] uppercase font-semibold" data-i18n="broker_indep_short">Broker</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 md:gap-10">
+                    <!-- Desktop Meni -->
+                    <div class="hidden md:flex space-x-10 items-center">
+                        <button onclick="scrollToSection('à')" class="text-xs tracking-[0.2em] text-slate-500 hover:text-slate-900 transition-colors uppercase relative group font-medium">
+                            <span data-i18n="nav_about">À propos</span>
+                            <span class="absolute -bottom-2 left-0 w-0 h-[2px] bg-[#c5a059] transition-all duration-300 group-hover:w-full"></span>
+                        </button>
+                        <button onclick="scrollToSection('expertise')" class="text-xs tracking-[0.2em] text-slate-500 hover:text-slate-900 transition-colors uppercase relative group font-medium">
+                            <span data-i18n="nav_expertise">Expertise</span>
+                            <span class="absolute -bottom-2 left-0 w-0 h-[2px] bg-[#c5a059] transition-all duration-300 group-hover:w-full"></span>
+                        </button>
+                        <button onclick="scrollToSection('services')" class="text-xs tracking-[0.2em] text-slate-500 hover:text-slate-900 transition-colors uppercase relative group font-medium">
+                            <span data-i18n="nav_services">Services</span>
+                            <span class="absolute -bottom-2 left-0 w-0 h-[2px] bg-[#c5a059] transition-all duration-300 group-hover:w-full"></span>
+                        </button>
+                        <button onclick="scrollToSection('contact')" class="relative overflow-hidden border border-slate-300 px-8 py-3 text-xs tracking-[0.2em] uppercase text-slate-800 font-medium group transition-all hover:border-[#c5a059]">
+                            <span class="relative z-10 transition-colors group-hover:text-white" data-i18n="nav_contact">Contact</span>
+                            <div class="absolute inset-0 bg-[#c5a059] transform scale-x-0 origin-left transition-transform duration-500 ease-out group-hover:scale-x-100 z-0"></div>
+                        </button>
+                    </div>
+
+                    <!-- Language Switcher (Samo za Desktop, na telefonu je u meniju) -->
+                    <div class="hidden md:flex items-center space-x-2 text-xs font-bold tracking-widest">
+                        <button onclick="changeLanguage('fr')" id="btn-fr" class="text-[#c5a059] transition-colors">FR</button>
+                        <span class="text-slate-300 font-light">|</span>
+                        <button onclick="changeLanguage('en')" id="btn-en" class="text-slate-400 hover:text-slate-900 transition-colors">EN</button>
+                    </div>
+
+                    <!-- Mobilni Meni Dugme -->
+                    <div class="md:hidden flex items-center relative z-[60]">
+                        <button onclick="toggleMobileMenu()" class="text-slate-900 focus:outline-none p-2" id="menu-btn">
+                            <!-- Ikona Menu (hamburger) -->
+                            <i data-lucide="menu" id="icon-menu" class="block w-6 h-6"></i>
+                            <!-- Ikona X (zatvaranje) -->
+                            <i data-lucide="x" id="icon-x" class="hidden w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobilni padajući meni (Zadržan dizajn, ukinut lag i iskakajući efekat) -->
+        <div id="mobile-menu" class="fixed inset-0 bg-[#FAF9F6] z-[40] flex flex-col pt-32 px-8 pb-12 transition-transform duration-300 ease-out translate-x-full md:hidden overflow-y-auto">
+            <div class="flex flex-col space-y-6">
+                <button onclick="scrollToSection('home')" class="text-left text-2xl font-serif text-slate-800 border-b border-slate-200 pb-4 hover:text-[#c5a059] transition-colors" data-i18n="nav_home">Accueil</button>
+                <button onclick="scrollToSection('à')" class="text-left text-2xl font-serif text-slate-800 border-b border-slate-200 pb-4 hover:text-[#c5a059] transition-colors" data-i18n="nav_about">À propos</button>
+                <button onclick="scrollToSection('expertise')" class="text-left text-2xl font-serif text-slate-800 border-b border-slate-200 pb-4 hover:text-[#c5a059] transition-colors" data-i18n="nav_expertise">Expertise</button>
+                <button onclick="scrollToSection('services')" class="text-left text-2xl font-serif text-slate-800 border-b border-slate-200 pb-4 hover:text-[#c5a059] transition-colors" data-i18n="nav_services">Services</button>
+                <button onclick="scrollToSection('contact')" class="text-left text-2xl font-serif text-slate-800 border-b border-slate-200 pb-4 hover:text-[#c5a059] transition-colors" data-i18n="nav_contact">Contact</button>
+            </div>
+
+            <!-- Language Switcher za Mobilni Meni -->
+            <div class="mt-auto pt-10">
+                <p class="text-[10px] text-slate-400 uppercase tracking-[0.2em] mb-4 font-bold">Langue / Language</p>
+                <div class="flex items-center space-x-6 text-xl font-bold">
+                    <button onclick="changeLanguage('fr')" class="text-[#c5a059] transition-colors" id="mobile-btn-fr">FR</button>
+                    <span class="text-slate-300 font-light">|</span>
+                    <button onclick="changeLanguage('en')" class="text-slate-400 hover:text-slate-900 transition-colors" id="mobile-btn-en">EN</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- --- Hero Sekcija (Interaktivna) --- -->
+    <section id="home" class="relative h-screen flex flex-col justify-center overflow-hidden">
+        <!-- Interaktivna pozadina koja prati miša -->
+        <div class="absolute inset-0 z-0 overflow-hidden">
+            <img 
+                id="hero-bg-image"
+                src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=80" 
+                alt="Modern luxury interior" 
+                style="will-change: transform; transform: scale(1.05);"
+                class="w-full h-full object-cover object-center transition-transform duration-300 ease-out"
+            />
+            <!-- Svetliji preliv za bolju čitljivost teksta -->
+            <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#FAF9F6] via-transparent to-transparent"></div>
+        </div>
+
+        <div class="relative z-10 px-6 lg:px-12 max-w-7xl mx-auto w-full mt-20">
+            <div class="reveal reveal-up flex items-center mb-6" style="transition-delay: 200ms;">
+                <span class="w-12 h-[2px] bg-[#c5a059] mr-4"></span>
+                <p class="text-[#c5a059] tracking-[0.3em] text-xs uppercase font-bold" data-i18n="hero_lux">Luxembourg</p>
+            </div>
+            
+            <div class="reveal reveal-up" style="transition-delay: 400ms;">
+                <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif mb-6 leading-[1.1] text-slate-900" data-i18n="hero_title">
+                    L'Excellence <br />
+                    <span class="italic font-light text-slate-500">en Immobilier</span><br />
+                    <span class="gold-text-gradient font-medium">de Prestige</span>
+                </h1>
+            </div>
+
+            <div class="reveal reveal-up" style="transition-delay: 600ms;">
+                <p class="text-slate-600 text-lg md:text-xl font-light mb-12 max-w-2xl leading-relaxed border-l-2 border-[#c5a059]/30 pl-6" data-i18n="hero_desc">
+                    Stéphane Ribeiro, broker indépendant spécialisé dans l’immobilier d'exception et les services de conciergerie de luxe.
+                </p>
+            </div>
+
+            <div class="reveal reveal-up" style="transition-delay: 800ms;">
+                <div class="flex flex-col sm:flex-row items-center gap-6">
+                    <button onclick="scrollToSection('expertise')" class="bg-slate-900 text-white px-10 py-4 text-xs tracking-[0.2em] font-medium uppercase hover:bg-[#c5a059] transition-colors w-full sm:w-auto flex items-center justify-center group shadow-xl shadow-slate-900/10">
+                        <span data-i18n="hero_btn">Découvrir</span>
+                        <i data-lucide="arrow-right" class="ml-3 w-4 h-4 group-hover:translate-x-2 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Indikator za skrolanje -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center z-10 animate-bounce cursor-pointer" onclick="scrollToSection('à')">
+            <span class="text-[10px] text-slate-500 tracking-widest uppercase mb-2 font-medium" data-i18n="scroll">Scroll</span>
+            <i data-lucide="chevron-down" class="text-slate-500 w-4 h-4"></i>
+        </div>
+    </section>
+
+    <!-- --- À propos (O meni) Sekcija --- -->
+    <section id="à" class="py-32 relative bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                
+                <!-- Tekstualni deo -->
+                <div class="lg:col-span-5 order-2 lg:order-1 relative z-10">
+                    <div class="reveal reveal-right" style="transition-delay: 100ms;">
+                        <h2 class="text-[#c5a059] tracking-[0.2em] text-xs uppercase mb-4 flex items-center font-bold">
+                            <span class="w-8 h-[2px] bg-[#c5a059] mr-3"></span>
+                            <span data-i18n="about_tag">L'Indépendance</span>
+                        </h2>
+                        <h3 class="text-4xl md:text-5xl font-serif mb-10 text-slate-900 leading-tight" data-i18n="about_title">
+                            Une décennie <br/><span class="italic text-slate-500">d'expérience</span>
+                        </h3>
+                    </div>
+                    
+                    <div class="space-y-8 text-slate-600 font-light leading-relaxed text-lg">
+                        <div class="reveal reveal-up" style="transition-delay: 200ms;">
+                            <p data-i18n="about_p1">Fort de plus de dix années d’expérience sur le marché luxembourgeois, j’exerce en tant que broker indépendant spécialisé dans l’immobilier de prestige et les services de conciergerie de luxe.</p>
+                        </div>
+                        <div class="reveal reveal-up" style="transition-delay: 300ms;">
+                            <p data-i18n="about_p2">Mon approche repose sur une connaissance approfondie du secteur, une discrétion absolue et un accompagnement sur mesure, adapté aux attentes d’une clientèle exigeante et internationale.</p>
+                        </div>
+                        <div class="reveal reveal-up" style="transition-delay: 400ms;">
+                            <p data-i18n="about_p3">J’interviens également dans la structuration et la réalisation de transactions immobilières complexes. Mon indépendance est la garantie d'une totale objectivité et me permet de défendre exclusivement les intérêts de mes clients.</p>
+                        </div>
+                    </div>
+
+                    <div class="reveal reveal-up mt-12 pt-8 border-t border-slate-200 inline-block" style="transition-delay: 500ms;">
+                        <p class="text-3xl font-serif text-slate-900 mb-1">Stéphane Ribeiro</p>
+                        <p class="text-[#c5a059] text-xs tracking-[0.3em] uppercase font-bold" data-i18n="broker_indep">Broker Indépendant</p>
+                    </div>
+                </div>
+
+                <!-- Slika sa svetlim okvirom i senkama -->
+                <div class="lg:col-span-7 order-1 lg:order-2 relative">
+                    <div class="reveal reveal-left relative group p-4" style="transition-delay: 200ms;">
+                        <!-- Dekorativni okvir -->
+                        <div class="absolute inset-0 border border-slate-200 translate-x-4 translate-y-4 transition-transform duration-700 group-hover:translate-x-2 group-hover:translate-y-2 hidden md:block bg-slate-50"></div>
+                        
+                        <!-- Glavna slika / Slajder (Samo provereni linkovi) -->
+                        <div class="relative overflow-hidden shadow-2xl shadow-slate-900/10 slider-container h-[500px] md:h-[700px] group cursor-pointer" id="slider-wrapper">
+                            <div id="about-slider" class="flex w-full h-full transition-transform duration-500 ease-out">
+                                <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80" alt="Moderna kuca" class="w-full h-full object-cover shrink-0 clickable-image" />
+                                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80" alt="Vila eksterijer" class="w-full h-full object-cover shrink-0 clickable-image" />
+                                <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=80" alt="Kljucevi" class="w-full h-full object-cover shrink-0 clickable-image" />
+                                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80" alt="Moderna zgrada" class="w-full h-full object-cover shrink-0 clickable-image" />
+                                <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=80" alt="Enterijer luksuz" class="w-full h-full object-cover shrink-0 clickable-image" />
+                                <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=80" alt="Dnevna soba" class="w-full h-full object-cover shrink-0 clickable-image" />
+                            </div>
+                            
+                            <!-- Overlay za signalizaciju klika na slici -->
+                            <div class="absolute inset-0 bg-slate-900/0 hover:bg-slate-900/10 transition-colors duration-300 pointer-events-none flex items-center justify-center">
+                                <i data-lucide="maximize" class="text-white opacity-0 group-hover:opacity-70 transition-opacity w-12 h-12 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Strelice za slajder -->
+                            <button onclick="prevSlide(event)" class="slider-arrow absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-900 p-3 rounded-full shadow-lg z-10 focus:outline-none hidden md:block">
+                                <i data-lucide="chevron-left"></i>
+                            </button>
+                            <button onclick="nextSlide(event)" class="slider-arrow absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-900 p-3 rounded-full shadow-lg z-10 focus:outline-none hidden md:block">
+                                <i data-lucide="chevron-right"></i>
+                            </button>
+                            
+                            <!-- Strelice za mobilni (uvek vidljive) -->
+                            <div class="absolute bottom-4 right-4 flex space-x-2 md:hidden z-10">
+                                <button onclick="prevSlide(event)" class="bg-white/90 text-slate-900 p-2 rounded-full shadow-lg focus:outline-none">
+                                    <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                                </button>
+                                <button onclick="nextSlide(event)" class="bg-white/90 text-slate-900 p-2 rounded-full shadow-lg focus:outline-none">
+                                    <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Plutajuća kartica -->
+                        <div class="absolute -bottom-6 -left-6 bg-white p-8 border border-slate-100 shadow-xl hidden md:block z-20">
+                            <p class="text-5xl font-serif text-[#c5a059] mb-2">10+</p>
+                            <p class="text-xs text-slate-500 tracking-[0.2em] uppercase font-bold" data-i18n="years_exp">Années d'expertise</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- --- Expertise & Services Sekcija --- -->
+    <section id="expertise" class="py-32 bg-[#FAF9F6] relative">
+        <!-- Dekorativna pozadinska tipografija -->
+        <div class="absolute top-1/2 left-0 transform -translate-y-1/2 text-[15vw] font-serif font-black text-slate-900/[0.02] whitespace-nowrap pointer-events-none z-0">
+            SERVICES
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+            <div class="reveal reveal-up text-center mb-20">
+                <h2 class="text-[#c5a059] tracking-[0.2em] text-xs uppercase mb-4 font-bold" data-i18n="exp_tag">Domaines d'intervention</h2>
+                <h3 class="text-4xl md:text-5xl font-serif text-slate-900" data-i18n="exp_title">Expertise & Services</h3>
+                <div class="w-px h-16 bg-gradient-to-b from-[#c5a059] to-transparent mx-auto mt-8"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+                <!-- Usluga 1 -->
+                <div class="reveal reveal-up service-card p-10 h-full group" style="transition-delay: 100ms;">
+                    <div class="w-16 h-16 rounded-full border border-slate-200 flex items-center justify-center mb-8 group-hover:border-[#c5a059] transition-colors bg-[#FAF9F6]">
+                        <i data-lucide="key" class="text-[#c5a059] w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <h4 class="text-2xl font-serif text-slate-900 mb-4" data-i18n="exp_1_title">Off-Market</h4>
+                    <p class="text-slate-600 font-light text-sm leading-relaxed mb-6" data-i18n="exp_1_desc">
+                        Expertise reconnue dans la gestion d’opérations en off-market, permettant à mes clients d’accéder à des biens rares et exclusifs, à l’abri des circuits traditionnels. 
+                    </p>
+                </div>
+
+                <!-- Usluga 2 -->
+                <div class="reveal reveal-up service-card p-10 h-full group" style="transition-delay: 300ms;">
+                    <div class="w-16 h-16 rounded-full border border-slate-200 flex items-center justify-center mb-8 group-hover:border-[#c5a059] transition-colors bg-[#FAF9F6]">
+                        <i data-lucide="shield-check" class="text-[#c5a059] w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <h4 class="text-2xl font-serif text-slate-900 mb-4" data-i18n="exp_2_title">Transactions</h4>
+                    <p class="text-slate-600 font-light text-sm leading-relaxed mb-6" data-i18n="exp_2_desc">
+                        Structuration et réalisation de transactions immobilières complexes. Je veille à chaque détail, de l’identification des opportunités jusqu’à la finalisation des opérations.
+                    </p>
+                </div>
+
+                <!-- Usluga 3 -->
+                <div id="services" class="reveal reveal-up service-card p-10 h-full group" style="transition-delay: 500ms;">
+                    <div class="w-16 h-16 rounded-full border border-slate-200 flex items-center justify-center mb-8 group-hover:border-[#c5a059] transition-colors bg-[#FAF9F6]">
+                        <i data-lucide="gem" class="text-[#c5a059] w-6 h-6 group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <h4 class="text-2xl font-serif text-slate-900 mb-4" data-i18n="exp_3_title">Conciergerie</h4>
+                    <p class="text-slate-600 font-light text-sm leading-relaxed mb-6" data-i18n="exp_3_desc">
+                        Accompagnement à travers des services de conciergerie haut de gamme, pensés pour simplifier votre quotidien. Une expérience fluide, personnalisée et confidentielle.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- --- Citati / Filozofija Sekcija --- -->
+    <section class="py-40 relative flex items-center justify-center overflow-hidden bg-white">
+        <!-- Svetla slika u pozadini sa fiksiranim paralaksom -->
+        <div class="absolute inset-0 z-0 opacity-[0.03]"
+             style="background-image: url('https://images.unsplash.com/photo-1600566753086-00f18efc204b?auto=format&fit=crop&w=2000&q=80'); background-attachment: fixed; background-position: center; background-size: cover;">
+        </div>
+
+        <div class="relative z-10 text-center px-6 max-w-5xl mx-auto">
+            <div class="reveal reveal-up">
+                <i data-lucide="gem" class="text-[#c5a059] w-10 h-10 mx-auto mb-10 opacity-60"></i>
+                <h2 class="text-3xl md:text-5xl lg:text-6xl font-serif text-slate-900 leading-tight italic mb-10 font-light" data-i18n="quote">
+                    "Chaque projet est unique. <br class="hidden md:block" />
+                    Mon rôle est de lui donner vie avec <span class="text-[#c5a059] font-normal">rigueur</span>, <span class="text-[#c5a059] font-normal">élégance</span> et <span class="text-[#c5a059] font-normal">efficacité</span>."
+                </h2>
+            </div>
+        </div>
+    </section>
+
+    <!-- --- Portfolio Sekcija --- -->
+    <section id="portfolio" class="py-32 bg-white relative">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="reveal reveal-up text-center mb-16">
+                <h2 class="text-[#c5a059] tracking-[0.2em] text-xs uppercase mb-4 font-bold" data-i18n="portfolio_tag">Galerie</h2>
+                <h3 class="text-4xl md:text-5xl font-serif text-slate-900" data-i18n="portfolio_title">Propriétés d'Exception</h3>
+                <div class="w-px h-16 bg-gradient-to-b from-[#c5a059] to-transparent mx-auto mt-8"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Slika 1 -->
+                <div class="reveal reveal-up group overflow-hidden h-80 relative shadow-lg cursor-pointer" style="transition-delay: 100ms;">
+                    <img src="https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1000&q=80" alt="Portfolio nekretnina 1" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out clickable-image" />
+                    <div class="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/40 transition-colors duration-500 pointer-events-none flex items-center justify-center">
+                        <i data-lucide="maximize" class="text-white opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 pointer-events-none"></i>
+                    </div>
+                </div>
+                <!-- Slika 2 -->
+                <div class="reveal reveal-up group overflow-hidden h-80 relative shadow-lg cursor-pointer" style="transition-delay: 200ms;">
+                    <img src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80" alt="Portfolio nekretnina 2" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out clickable-image" />
+                    <div class="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/40 transition-colors duration-500 pointer-events-none flex items-center justify-center">
+                        <i data-lucide="maximize" class="text-white opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 pointer-events-none"></i>
+                    </div>
+                </div>
+                <!-- Slika 3 -->
+                <div class="reveal reveal-up group overflow-hidden h-80 relative shadow-lg cursor-pointer" style="transition-delay: 300ms;">
+                    <img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=1000&q=80" alt="Portfolio nekretnina 3" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out clickable-image" />
+                    <div class="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/40 transition-colors duration-500 pointer-events-none flex items-center justify-center">
+                        <i data-lucide="maximize" class="text-white opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 pointer-events-none"></i>
+                    </div>
+                </div>
+                <!-- Slika 4 -->
+                <div class="reveal reveal-up group overflow-hidden h-80 relative shadow-lg cursor-pointer" style="transition-delay: 400ms;">
+                    <img src="https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1000&q=80" alt="Portfolio nekretnina 4" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out clickable-image" />
+                    <div class="absolute inset-0 bg-slate-900/10 group-hover:bg-slate-900/40 transition-colors duration-500 pointer-events-none flex items-center justify-center">
+                        <i data-lucide="maximize" class="text-white opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 pointer-events-none"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- --- Kontakt Sekcija --- -->
+    <section id="contact" class="py-32 relative bg-[#FAF9F6] border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+                
+                <!-- Informacije -->
+                <div>
+                    <div class="reveal reveal-right">
+                        <h2 class="text-[#c5a059] tracking-[0.2em] text-xs uppercase mb-4 flex items-center font-bold">
+                            <span class="w-8 h-[2px] bg-[#c5a059] mr-3"></span>
+                            <span data-i18n="contact_tag">Discutons</span>
+                        </h2>
+                        <h3 class="text-4xl md:text-5xl font-serif mb-8 text-slate-900" data-i18n="contact_title">Votre Projet <br/><span class="italic text-slate-500">d'Exception</span></h3>
+                        <p class="text-slate-600 font-light mb-16 leading-relaxed text-lg" data-i18n="contact_desc">
+                            L'excellence est une évidence. N'hésitez pas à me contacter pour toute demande d'information concernant une acquisition, une vente ou nos services de conciergerie. Confidentialité garantie.
+                        </p>
+
+                        <div class="space-y-10">
+                            <div class="group flex items-start">
+                                <div class="flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center bg-white border border-slate-200 shadow-sm group-hover:border-[#c5a059] transition-all duration-300">
+                                    <i data-lucide="phone" class="text-[#c5a059] w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                                </div>
+                                <div class="ml-6 flex flex-col justify-center h-14">
+                                    <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold" data-i18n="phone">Téléphone</p>
+                                    <a href="tel:+352661652945" class="text-lg text-slate-800 group-hover:text-[#c5a059] transition-colors font-medium">
+                                        +352 661 652 945
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="group flex items-start">
+                                <div class="flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center bg-white border border-slate-200 shadow-sm group-hover:border-[#c5a059] transition-all duration-300">
+                                    <i data-lucide="mail" class="text-[#c5a059] w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                                </div>
+                                <div class="ml-6 flex flex-col justify-center h-14">
+                                    <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 font-bold" data-i18n="email">Email</p>
+                                    <a href="mailto:stephane@ribeiro-broker.lu" class="text-lg text-slate-800 group-hover:text-[#c5a059] transition-colors font-medium break-all">
+                                        stephane@ribeiro-broker.lu
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="group flex items-start">
+                                <div class="flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center bg-white border border-slate-200 shadow-sm group-hover:border-[#c5a059] transition-all duration-300">
+                                    <i data-lucide="map-pin" class="text-[#c5a059] w-5 h-5 group-hover:scale-110 transition-transform"></i>
+                                </div>
+                                <div class="ml-6 flex flex-col justify-center">
+                                    <p class="text-xs text-slate-400 uppercase tracking-widest mb-1 mt-1 font-bold" data-i18n="address">Adresse</p>
+                                    <p class="text-lg text-slate-800 font-medium leading-relaxed">
+                                        32-36 BD D'AVRANCHES<br />
+                                        <span class="text-slate-500 font-light">1160 BONNEVOIE-NORD-VERLORENKOST</span><br />
+                                        Luxembourg
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontakt Forma -->
+                <div>
+                    <div class="reveal reveal-left" style="transition-delay: 200ms;">
+                        <div class="bg-white p-10 border border-slate-100 shadow-2xl shadow-slate-200/50 rounded-sm relative overflow-hidden">
+                            <form class="space-y-8 relative z-10" onsubmit="sendEmail(event)">
+                                <div class="relative">
+                                    <input type="text" id="name" required class="floating-input w-full bg-transparent border-b border-slate-300 focus:border-[#c5a059] text-slate-800 py-3 outline-none transition-colors peer placeholder-transparent" placeholder="Nom complet" data-i18n-placeholder="form_name_placeholder" />
+                                    <label for="name" class="floating-label absolute left-0 top-3 text-slate-400 text-sm transition-all duration-300 pointer-events-none peer-focus:-translate-y-6 peer-focus:text-xs peer-focus:text-[#c5a059] font-medium" data-i18n="form_name">
+                                        Nom complet
+                                    </label>
+                                </div>
+                                
+                                <div class="relative">
+                                    <input type="email" id="email" required class="floating-input w-full bg-transparent border-b border-slate-300 focus:border-[#c5a059] text-slate-800 py-3 outline-none transition-colors peer placeholder-transparent" placeholder="Adresse email" data-i18n-placeholder="form_email_placeholder" />
+                                    <label for="email" class="floating-label absolute left-0 top-3 text-slate-400 text-sm transition-all duration-300 pointer-events-none peer-focus:-translate-y-6 peer-focus:text-xs peer-focus:text-[#c5a059] font-medium" data-i18n="form_email">
+                                        Adresse email
+                                    </label>
+                                </div>
+                                
+                                <div class="relative pt-2">
+                                    <label class="block text-xs text-slate-400 mb-2 tracking-wider uppercase font-bold" data-i18n="form_subject">Sujet de votre demande</label>
+                                    <select id="subject" class="w-full bg-[#FAF9F6] border border-slate-200 focus:border-[#c5a059] text-slate-700 px-4 py-3 outline-none transition-colors appearance-none font-medium text-sm rounded-sm cursor-pointer">
+                                        <option data-i18n="form_opt1">Immobilier de Prestige</option>
+                                        <option data-i18n="form_opt2">Transaction Off-Market</option>
+                                        <option data-i18n="form_opt3">Service de Conciergerie</option>
+                                        <option data-i18n="form_opt4">Autre</option>
+                                    </select>
+                                    <i data-lucide="chevron-down" class="absolute right-4 top-10 text-slate-400 w-4 h-4 pointer-events-none"></i>
+                                </div>
+                                
+                                <div class="relative mt-8">
+                                    <textarea id="message" required rows="4" class="floating-input w-full bg-transparent border-b border-slate-300 focus:border-[#c5a059] text-slate-800 py-3 outline-none transition-colors peer placeholder-transparent resize-none" placeholder="Message" data-i18n-placeholder="form_msg_placeholder"></textarea>
+                                    <label for="message" class="floating-label absolute left-0 top-3 text-slate-400 text-sm transition-all duration-300 pointer-events-none peer-focus:-translate-y-6 peer-focus:text-xs peer-focus:text-[#c5a059] font-medium" data-i18n="form_msg">
+                                        Votre message
+                                    </label>
+                                </div>
+                                
+                                <button type="submit" class="w-full bg-slate-900 text-white py-4 text-xs tracking-[0.2em] uppercase font-medium hover:bg-[#c5a059] transition-all duration-500 flex items-center justify-center group shadow-lg shadow-slate-900/10">
+                                    <span data-i18n="form_btn">Envoyer</span>
+                                    <i data-lucide="arrow-right" class="ml-3 w-4 h-4 group-hover:translate-x-2 transition-transform"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- --- Footer --- -->
+    <footer class="bg-white border-t border-slate-100 py-10">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-6 md:mb-0 flex flex-col items-center md:items-start group cursor-pointer" onclick="scrollToSection('home')">
+                <span class="text-xl font-serif uppercase tracking-widest text-slate-900 transition-colors">Ribeiro</span>
+                <span class="text-[10px] text-[#c5a059] tracking-[0.3em] uppercase mt-1 font-bold" data-i18n="broker_indep_short">Broker Indépendant</span>
+            </div>
+            <div class="text-slate-500 text-xs tracking-wider font-medium text-center md:text-right uppercase flex flex-col items-center md:items-end gap-2">
+                <div>
+                    &copy; <span id="year"></span> Stéphane Ribeiro. <br class="md:hidden" />
+                    <span class="hidden md:inline"> | </span> <span data-i18n="footer_disc">Discrétion & Excellence.</span>
+                </div>
+                <div class="mt-2 text-[10px] text-slate-400 tracking-widest">
+                    Site by <a href="#" class="text-[#c5a059] font-bold hover:text-slate-900 transition-colors">Apex Web Design</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- --- Lightbox (Modal za slike preko celog ekrana) --- -->
+    <div id="lightbox" class="fixed inset-0 z-[100] bg-slate-900/95 hidden flex flex-col items-center justify-center opacity-0 transition-opacity duration-300 backdrop-blur-md">
+        <!-- Dugme za zatvaranje -->
+        <button onclick="closeLightbox()" class="absolute top-6 right-6 text-slate-400 hover:text-white transition-colors focus:outline-none z-50 p-2">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        
+        <!-- Strelice za lightbox -->
+        <button onclick="prevLightboxImage(event)" class="absolute left-2 md:left-10 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors focus:outline-none z-50 p-2">
+            <i data-lucide="chevron-left" class="w-10 h-10 md:w-16 md:h-16"></i>
+        </button>
+        <button onclick="nextLightboxImage(event)" class="absolute right-2 md:right-10 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors focus:outline-none z-50 p-2">
+            <i data-lucide="chevron-right" class="w-10 h-10 md:w-16 md:h-16"></i>
+        </button>
+
+        <!-- Prikaz same slike -->
+        <img id="lightbox-img" src="" class="max-h-[85vh] max-w-[90vw] object-contain shadow-2xl rounded-sm" alt="Uvećana slika">
+        
+        <!-- Prikaz rednog broja slike -->
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-slate-400 tracking-widest text-xs font-bold">
+            <span id="lightbox-counter">1 / 10</span>
+        </div>
+    </div>
+
+    <!-- Logika (Vanilla JavaScript) -->
+    <script>
+        // Inicijalizacija Lucide ikonica
+        lucide.createIcons();
+
+        // Trenutna godina za footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // --- SISTEM ZA PREVOD (i18n) ---
+        const translations = {
+            fr: {
+                broker_indep_short: "Broker",
+                nav_home: "Accueil",
+                nav_about: "À propos",
+                nav_expertise: "Expertise",
+                nav_services: "Services",
+                nav_contact: "Contact",
+                hero_lux: "Luxembourg",
+                hero_title: "L'Excellence <br /> <span class='italic font-light text-slate-500'>en Immobilier</span><br /> <span class='gold-text-gradient font-medium'>de Prestige</span>",
+                hero_desc: "Stéphane Ribeiro, broker indépendant spécialisé dans l’immobilier d'exception et les services de conciergerie de luxe.",
+                hero_btn: "Découvrir",
+                scroll: "Scroll",
+                about_tag: "L'Indépendance",
+                about_title: "Une décennie <br/><span class='italic text-slate-500'>d'expérience</span>",
+                about_p1: "Fort de plus de dix années d’expérience sur le marché luxembourgeois, j’exerce en tant que broker indépendant spécialisé dans l’immobilier de prestige et les services de conciergerie de luxe.",
+                about_p2: "Mon approche repose sur une connaissance approfondie du secteur, une discrétion absolue et un accompagnement sur mesure, adapté aux attentes d’une clientèle exigeante et internationale.",
+                about_p3: "J’interviens également dans la structuration et la réalisation de transactions immobilières complexes. Mon indépendance est la garantie d'une totale objectivité et me permet de défendre exclusivement les intérêts de mes clients.",
+                broker_indep: "Broker Indépendant",
+                years_exp: "Années d'expertise",
+                exp_tag: "Domaines d'intervention",
+                exp_title: "Expertise & Services",
+                exp_1_title: "Off-Market",
+                exp_1_desc: "Expertise reconnue dans la gestion d’opérations en off-market, permettant à mes clients d’accéder à des biens rares et exclusifs, à l’abri des circuits traditionnels.",
+                exp_2_title: "Transactions",
+                exp_2_desc: "Structuration et réalisation de transactions immobilières complexes. Je veille à chaque détail, de l’identification des opportunités jusqu’à la finalisation des opérations.",
+                exp_3_title: "Conciergerie",
+                exp_3_desc: "Accompagnement à travers des services de conciergerie haut de gamme, pensés pour simplifier votre quotidien. Une expérience fluide, personnalisée et confidentielle.",
+                portfolio_tag: "Galerie",
+                portfolio_title: "Propriétés d'Exception",
+                quote: "\"Chaque projet est unique. <br class='hidden md:block' /> Mon rôle est de lui donner vie avec <span class='text-[#c5a059] font-normal'>rigueur</span>, <span class='text-[#c5a059] font-normal'>élégance</span> et <span class='text-[#c5a059] font-normal'>efficacité</span>.\"",
+                contact_tag: "Discutons",
+                contact_title: "Votre Projet <br/><span class='italic text-slate-500'>d'Exception</span>",
+                contact_desc: "L'excellence est une évidence. N'hésitez pas à me contacter pour toute demande d'information concernant une acquisition, une vente ou nos services de conciergerie. Confidentialité garantie.",
+                phone: "Téléphone",
+                email: "Email",
+                address: "Adresse",
+                form_name: "Nom complet",
+                form_name_placeholder: "Nom complet",
+                form_email: "Adresse email",
+                form_email_placeholder: "Adresse email",
+                form_subject: "Sujet de votre demande",
+                form_opt1: "Immobilier de Prestige",
+                form_opt2: "Transaction Off-Market",
+                form_opt3: "Service de Conciergerie",
+                form_opt4: "Autre",
+                form_msg: "Votre message",
+                form_msg_placeholder: "Votre message",
+                form_btn: "Envoyer",
+                footer_disc: "Discrétion & Excellence."
+            },
+            en: {
+                broker_indep_short: "Broker",
+                nav_home: "Home",
+                nav_about: "About",
+                nav_expertise: "Expertise",
+                nav_services: "Services",
+                nav_contact: "Contact",
+                hero_lux: "Luxembourg",
+                hero_title: "Excellence <br /> <span class='italic font-light text-slate-500'>in Luxury</span><br /> <span class='gold-text-gradient font-medium'>Real Estate</span>",
+                hero_desc: "Stéphane Ribeiro, independent broker specializing in exceptional real estate and luxury concierge services.",
+                hero_btn: "Discover",
+                scroll: "Scroll",
+                about_tag: "Independence",
+                about_title: "A decade <br/><span class='italic text-slate-500'>of experience</span>",
+                about_p1: "With over ten years of experience in the Luxembourg market, I work as an independent broker specializing in luxury real estate and luxury concierge services.",
+                about_p2: "My approach is built on an in-depth knowledge of the sector, absolute discretion, and tailor-made support, adapted to the expectations of a demanding international clientele.",
+                about_p3: "I also assist in the structuring and execution of complex real estate transactions. My independence allows me to guarantee complete objectivity and to exclusively defend the interests of my clients.",
+                broker_indep: "Independent Broker",
+                years_exp: "Years of expertise",
+                exp_tag: "Areas of expertise",
+                exp_title: "Expertise & Services",
+                exp_1_title: "Off-Market",
+                exp_1_desc: "Recognized expertise in managing off-market operations, allowing my clients to access rare and exclusive properties, away from traditional channels.",
+                exp_2_title: "Transactions",
+                exp_2_desc: "Structuring and execution of complex real estate transactions. I attend to every detail, from identifying opportunities to finalizing operations.",
+                exp_3_title: "Concierge Services",
+                exp_3_desc: "Support through high-end concierge services, designed to simplify your daily life. A seamless, personalized, and confidential experience.",
+                portfolio_tag: "Gallery",
+                portfolio_title: "Exceptional Properties",
+                quote: "\"Every project is unique. <br class='hidden md:block' /> My role is to bring it to life with <span class='text-[#c5a059] font-normal'>rigor</span>, <span class='text-[#c5a059] font-normal'>elegance</span>, and <span class='text-[#c5a059] font-normal'>efficiency</span>.\"",
+                contact_tag: "Let's Discuss",
+                contact_title: "Your Exceptional <br/><span class='italic text-slate-500'>Project</span>",
+                contact_desc: "Excellence is a given. Do not hesitate to contact me for any information regarding an acquisition, a sale, or our concierge services. Confidentiality guaranteed.",
+                phone: "Phone",
+                email: "Email",
+                address: "Address",
+                form_name: "Full name",
+                form_name_placeholder: "Full name",
+                form_email: "Email address",
+                form_email_placeholder: "Email address",
+                form_subject: "Subject of your inquiry",
+                form_opt1: "Luxury Real Estate",
+                form_opt2: "Off-Market Transaction",
+                form_opt3: "Concierge Service",
+                form_opt4: "Other",
+                form_msg: "Your message",
+                form_msg_placeholder: "Your message",
+                form_btn: "Send",
+                footer_disc: "Discretion & Excellence."
+            }
+        };
+
+        function changeLanguage(lang) {
+            // Promjena tekstova
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    element.innerHTML = translations[lang][key];
+                }
+            });
+
+            // Promjena placeholder-a za input polja
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) {
+                    element.setAttribute('placeholder', translations[lang][key]);
+                }
+            });
+
+            // Vizuelno ažuriranje dugmića za jezik na desktopu
+            const btnFr = document.getElementById('btn-fr');
+            const btnEn = document.getElementById('btn-en');
+            // Vizuelno ažuriranje dugmića na mobilnom
+            const mobileBtnFr = document.getElementById('mobile-btn-fr');
+            const mobileBtnEn = document.getElementById('mobile-btn-en');
+            
+            if (lang === 'fr') {
+                if(btnFr) {
+                    btnFr.classList.add('text-[#c5a059]');
+                    btnFr.classList.remove('text-slate-400', 'hover:text-slate-900');
+                    btnEn.classList.add('text-slate-400', 'hover:text-slate-900');
+                    btnEn.classList.remove('text-[#c5a059]');
+                }
+                if(mobileBtnFr) {
+                    mobileBtnFr.classList.add('text-[#c5a059]');
+                    mobileBtnFr.classList.remove('text-slate-400', 'hover:text-slate-900');
+                    mobileBtnEn.classList.add('text-slate-400', 'hover:text-slate-900');
+                    mobileBtnEn.classList.remove('text-[#c5a059]');
+                }
+                document.documentElement.lang = 'fr';
+            } else {
+                if(btnEn) {
+                    btnEn.classList.add('text-[#c5a059]');
+                    btnEn.classList.remove('text-slate-400', 'hover:text-slate-900');
+                    btnFr.classList.add('text-slate-400', 'hover:text-slate-900');
+                    btnFr.classList.remove('text-[#c5a059]');
+                }
+                if(mobileBtnEn) {
+                    mobileBtnEn.classList.add('text-[#c5a059]');
+                    mobileBtnEn.classList.remove('text-slate-400', 'hover:text-slate-900');
+                    mobileBtnFr.classList.add('text-slate-400', 'hover:text-slate-900');
+                    mobileBtnFr.classList.remove('text-[#c5a059]');
+                }
+                document.documentElement.lang = 'en';
+            }
+        }
+        // ------------------------------
+
+        // Skrolanje navigacije efekti
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (isMenuOpen) return; // Ne menja pozadinu na scroll dok je mobilni meni otvoren
+            
+            if (window.scrollY > 50) {
+                navbar.classList.add('glass-nav', 'py-4', 'shadow-sm');
+                navbar.classList.remove('bg-transparent', 'py-8');
+            } else {
+                navbar.classList.remove('glass-nav', 'py-4', 'shadow-sm');
+                navbar.classList.add('bg-transparent', 'py-8');
+            }
+        });
+
+        // Interaktivna pozadina (Parallax) za sekciju Home
+        const homeSection = document.getElementById('home');
+        const heroBgImage = document.getElementById('hero-bg-image');
+        
+        homeSection.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 30;
+            const y = (e.clientY / window.innerHeight - 0.5) * 30;
+            heroBgImage.style.transform = `translate(${x}px, ${y}px) scale(1.05)`;
+        });
+
+        // Mobilni Meni (Ažurirana i popravljena logika bez iskakajućih stavki)
+        let isMenuOpen = false;
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        function toggleMobileMenu() {
+            isMenuOpen = !isMenuOpen;
+            
+            // Hvatanje SVG elemenata koji su zamenili I tagove (zbog Lucide)
+            const iconMenuSvg = document.getElementById('icon-menu');
+            const iconXSvg = document.getElementById('icon-x');
+            
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('translate-x-full');
+                mobileMenu.classList.add('translate-x-0');
+                
+                // Sakrij hamburger ikonu, prikaži X
+                if(iconMenuSvg) { iconMenuSvg.classList.remove('block'); iconMenuSvg.classList.add('hidden'); }
+                if(iconXSvg) { iconXSvg.classList.remove('hidden'); iconXSvg.classList.add('block'); }
+                
+                // Dodajemo punu boju navbaru kad se otvori meni
+                navbar.classList.add('bg-[#FAF9F6]');
+                navbar.classList.remove('glass-nav', 'bg-transparent');
+                
+                // Zaključavamo pozadinski scroll
+                document.body.style.overflow = 'hidden';
+                
+            } else {
+                mobileMenu.classList.add('translate-x-full');
+                mobileMenu.classList.remove('translate-x-0');
+                
+                // Sakrij X, prikaži hamburger ikonu
+                if(iconMenuSvg) { iconMenuSvg.classList.remove('hidden'); iconMenuSvg.classList.add('block'); }
+                if(iconXSvg) { iconXSvg.classList.remove('block'); iconXSvg.classList.add('hidden'); }
+                
+                // Vraćamo staro stanje u zavisnosti od skrola
+                navbar.classList.remove('bg-[#FAF9F6]');
+                if (window.scrollY > 50) {
+                    navbar.classList.add('glass-nav');
+                } else {
+                    navbar.classList.add('bg-transparent');
+                }
+                
+                // Otključavamo pozadinski scroll
+                document.body.style.overflow = '';
+            }
+        }
+
+        // --- SLAJDER LOGIKA (sa dodatom Touch/Swipe funkcijom za telefone) ---
+        let currentSlide = 0;
+        const totalSlides = 6; // TAČNO 6 SLIKA
+        const sliderTrack = document.getElementById('about-slider');
+
+        function updateSlider() {
+            sliderTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+        }
+
+        function nextSlide(e) {
+            if(e) e.stopPropagation(); // Sprečava otvaranje lightboxa kad se klikne strelica
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateSlider();
+        }
+
+        function prevSlide(e) {
+            if(e) e.stopPropagation();
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateSlider();
+        }
+
+        // Logika za prevlačenje prstom (Swipe) po telefonu za slajder
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        sliderTrack.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, {passive: true});
+
+        sliderTrack.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, {passive: true});
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) nextSlide(); // Prevučeno ulevo
+            if (touchEndX > touchStartX + 50) prevSlide(); // Prevučeno udesno
+        }
+
+        // --- LIGHTBOX (GALERIJA PREKO CELOG EKRANA) ---
+        let lightboxImages = [];
+        let currentLightboxIndex = 0;
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCounter = document.getElementById('lightbox-counter');
+
+        // Prikupljamo sve slike sa klasom 'clickable-image'
+        document.querySelectorAll('.clickable-image').forEach((img, index) => {
+            lightboxImages.push(img.src);
+            
+            // Kada se klikne slika, otvori se lightbox
+            img.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openLightbox(index);
+            });
+        });
+
+        function openLightbox(index) {
+            currentLightboxIndex = index;
+            updateLightboxContent();
+            
+            // Prikazivanje i otvaranje lightboxa
+            lightbox.classList.remove('hidden');
+            // Malo odlaganje za glatku CSS tranziciju opacity
+            setTimeout(() => {
+                lightbox.classList.remove('opacity-0');
+            }, 10);
+            
+            // Zaključavamo pozadinski scroll sajta
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.add('opacity-0');
+            // Čekamo da se tranzicija završi pre nego što sklonimo element
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+                document.body.style.overflow = ''; // Otključavamo pozadinski scroll
+            }, 300);
+        }
+
+        function nextLightboxImage(e) {
+            if(e) e.stopPropagation();
+            currentLightboxIndex = (currentLightboxIndex + 1) % lightboxImages.length;
+            updateLightboxContent();
+        }
+
+        function prevLightboxImage(e) {
+            if(e) e.stopPropagation();
+            currentLightboxIndex = (currentLightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+            updateLightboxContent();
+        }
+
+        function updateLightboxContent() {
+            lightboxImg.src = lightboxImages[currentLightboxIndex];
+            lightboxCounter.textContent = `${currentLightboxIndex + 1} / ${lightboxImages.length}`;
+        }
+
+        // Zatvaranje lightboxa klikom na crnu pozadinu (ali ne na samu sliku)
+        lightbox.addEventListener('click', (e) => {
+            if(e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // Prečice na tastaturi za Lightbox (Esc = zatvori, Strelice = levo/desno)
+        document.addEventListener('keydown', (e) => {
+            if(!lightbox.classList.contains('hidden')) {
+                if(e.key === 'Escape') closeLightbox();
+                if(e.key === 'ArrowRight') nextLightboxImage();
+                if(e.key === 'ArrowLeft') prevLightboxImage();
+            }
+        });
+
+        // Glatko skrolanje do sekcija
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+            if (isMenuOpen) {
+                toggleMobileMenu();
+            }
+        }
+
+        // Animacije pri skrolanju (Scroll Reveal)
+        const revealElements = document.querySelectorAll('.reveal');
+
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+
+        // --- SISTEM ZA SLANJE EMAILA ---
+        function sendEmail(event) {
+            // Sprječava osvježavanje stranice
+            event.preventDefault();
+
+            // Skuplja podatke iz forme
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+
+            // Vaš email
+            const recipient = 'stephane@ribeiro-broker.lu';
+
+            // Formatiranje teksta poruke (kako će izgledati kad vam stigne u inbox)
+            const bodyText = `Détails du contact / Contact Details:\n\nNom/Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+
+            // Pravljenje mailto linka i kodiranje specijalnih karaktera (razmaci, novi redovi...)
+            const mailtoLink = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+
+            // Otvaranje klijenta za email (Gmail, Outlook, itd.)
+            window.location.href = mailtoLink;
+        }
+    </script>
+</body>
+</html>
